@@ -1,0 +1,52 @@
+# Heartland PrinterParts dimension database.
+#
+# Schema:
+#   dimensions.<platform>.<model>.parts.<part>     -> parameter overrides
+#   dimensions.<platform>.<model>.parameters       -> model-wide defaults
+#   dimensions.defaults                            -> global fallback values
+#
+# Resolution order (lowest -> highest precedence):
+#   defaults -> model.parameters -> part overrides
+
+dimensions:
+  defaults:
+    tolerance: 0.1
+    wall_thickness: 1.6
+
+  voron:
+    v0:
+      parts:
+        bed_frame:
+          width: 120
+          depth: 120
+          height: 20
+        electronics_enclosure:
+          width: 100
+          depth: 80
+          height: 40
+    v2:
+      parameters:
+        wall_thickness: 2.0
+      parts:
+        bed_frame:
+          width: 300
+          depth: 300
+          height: 20
+        electronics_enclosure:
+          width: 200
+          depth: 150
+          height: 50
+
+  prusa:
+    mk3:
+      parameters:
+        wall_thickness: 2.4
+      parts:
+        frame:
+          width: 250
+          depth: 210
+          height: 200
+        filament_drybox:
+          width: 150
+          depth: 150
+          height: 150
