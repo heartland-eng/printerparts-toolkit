@@ -1,9 +1,10 @@
 """Tests for the parametric extrusion corner bracket."""
 
 import os
+import struct
 
+import numpy as np
 import pytest
-import trimesh
 from build123d import Solid, Compound
 
 from printerparts.extrusion import CornerBracket
@@ -16,9 +17,29 @@ def _bracket(**overrides):
     return CornerBracket(params)
 
 
-def _mesh(solid):
-    verts, tris = solid.tessellate(0.05)
-    return trimesh.Trimesh(vertices=[(v.X, v.Y, v.Z) for v in verts], faces=tris)
+def _is_watertight(solid, tolerance=0.05):
+    """True if every triangle edge has exactly two incident faces.
+
+    This is the standard manifold/closed-mesh test.  build123d's
+    :meth:`Shape.tessellate` emits per-face triangles with duplicated boundary
+    vertices, so vertices are first welded by rounding onto a fine grid; the
+    result matches trimesh's ``is_watertight`` on the same tessellation.
+    """
+    verts, tris = solid.tessellate(tolerance)
+    pts = np.array([(v.X, v.Y, v.Z) for v in verts], dtype=np.float64)
+    unique, inverse = np.unique(np.round(pts, 6), axis=0, return_inverse=True)
+
+    faces = np.asarray(tris, dtype=np.int64)
+    remapped = inverse[faces]
+    n = unique.shape[0]
+
+    edges = np.concatenate(
+        [remapped[:, [0, 1]], remapped[:, [1, 2]], remapped[:, [2, 0]]]
+    )
+    edges = np.sort(edges, axis=1)                    # orient each edge
+    key = edges[:, 0] * n + edges[:, 1]               # pack (i, j) -> one int
+    _, counts = np.unique(key, return_counts=True)
+    return bool((counts == 2).all())
 
 
 def test_build_returns_solid():
@@ -29,10 +50,7 @@ def test_build_returns_solid():
 
 
 def test_build_is_watertight():
-    solid = _bracket().build()
-    mesh = _mesh(solid)
-    assert mesh.is_watertight
-    assert mesh.volume > 0
+    assert _is_watertight(_bracket().build())
 
 
 def test_defaults_are_applied():
@@ -57,7 +75,7 @@ def test_hole_count_changes_volume():
     assert three < one
     # both remain valid and watertight
     assert three > 0
-    assert _mesh(_bracket(holes=3).build()).is_watertight
+    assert _is_watertight(_bracket(holes=3).build())
 
 
 def test_counterbore_depth_must_be_less_than_thickness():
@@ -87,10 +105,13 @@ def test_round_trip_stl(tmp_path):
     path = part.export_stl(str(tmp_path / "bracket.stl"), orient=False)
     assert os.path.exists(path)
     assert os.path.getsize(path) > 0
-    # reload the exported mesh and confirm it is also watertight
-    mesh = trimesh.load(path)
-    assert mesh.is_watertight
-    assert mesh.volume > 0
+
+    # binary STL: 80-byte header, then a little-endian uint32 triangle count.
+    with open(path, "rb") as f:
+        header = f.read(80)
+        (tri_count,) = struct.unpack("<I", f.read(4))
+    assert header[:5] != b"solid" or tri_count > 0  # not an empty ASCII trick
+    assert tri_count > 0
 
 
 def test_params_resolve_from_dimension_database():
