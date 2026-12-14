@@ -56,6 +56,22 @@ paths = part.export_all("out/", basename="my_block")
 Every export applies print-optimized orientation: the part's widest flat face
 is rotated to point down and lowered onto the build plate.
 
+## Included parts
+
+- **`CornerBracket`** (`printerparts.extrusion.CornerBracket`) — a parametric
+  right-angle bracket for joining extruded aluminium profiles. Equal legs with
+  evenly spaced screw slots; every slot is a counterbored clearance hole so an
+  M5 socket-head screw sits flush while its shank engages a t-nut in the slot.
+
+  ```python
+  from printerparts import CornerBracket
+
+  bracket = CornerBracket({"arm_length": 40, "width": 25, "thickness": 5})
+  bracket.export_all("out/", basename="corner_bracket")   # STEP + STL + 3MF
+  ```
+
+  See `examples/corner_bracket.py` for a dimension-database-driven run.
+
 ## Dimension database
 
 Dimensions are stored in `src/printerparts/dimensions.yaml`:

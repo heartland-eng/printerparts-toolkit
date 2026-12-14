@@ -24,6 +24,14 @@ dimensions:
           width: 100
           depth: 80
           height: 40
+        corner_bracket:
+          arm_length: 25
+          width: 12
+          thickness: 4
+          holes: 1
+          screw_dia: 3.2
+          counterbore_dia: 6.0
+          counterbore_depth: 2.0
     v2:
       parameters:
         wall_thickness: 2.0
@@ -36,6 +44,11 @@ dimensions:
           width: 200
           depth: 150
           height: 50
+        corner_bracket:
+          arm_length: 40
+          width: 25
+          thickness: 5
+          holes: 2
 
   prusa:
     mk3:
@@ -50,3 +63,11 @@ dimensions:
           width: 150
           depth: 150
           height: 150
+        corner_bracket:
+          arm_length: 35
+          width: 20
+          thickness: 4.5
+          holes: 2
+          screw_dia: 4.3
+          counterbore_dia: 8.0
+          counterbore_depth: 2.2
