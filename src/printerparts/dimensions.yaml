@@ -36,6 +36,12 @@ dimensions:
           width: 200
           depth: 150
           height: 50
+        t_slot_nut:
+          length: 12
+          flange_width: 8
+          flange_thickness: 3
+          stem_width: 6
+          stem_height: 4
 
   prusa:
     mk3:
