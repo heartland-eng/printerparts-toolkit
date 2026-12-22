@@ -56,6 +56,24 @@ paths = part.export_all("out/", basename="my_block")
 Every export applies print-optimized orientation: the part's widest flat face
 is rotated to point down and lowered onto the build plate.
 
+## Included parts
+
+- **`TSlotNut`** (`printerparts.fasteners.TSlotNut`) — a parametric drop-in
+  t-nut for extruded aluminium profiles (2020/3030/4040). A ``T`` cross-section
+  (wide flange + narrow stem) with a through clearance hole and an optional
+  hex-nut trap pocket on the slot-facing face, so a screw driven from the other
+  side threads into a captured nut.
+
+  ```python
+  from printerparts import TSlotNut
+
+  nut = TSlotNut({"length": 12, "flange_width": 8, "flange_thickness": 3,
+                  "stem_width": 6, "stem_height": 4})
+  nut.export_all("out/", basename="t_slot_nut")   # STEP + STL + 3MF
+  ```
+
+  See `examples/t_slot_nut.py` for a dimension-database-driven run.
+
 ## Dimension database
 
 Dimensions are stored in `src/printerparts/dimensions.yaml`:
