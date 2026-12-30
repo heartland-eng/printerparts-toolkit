@@ -36,6 +36,12 @@ dimensions:
           width: 200
           depth: 150
           height: 50
+        idler_pulley:
+          outer_dia: 20
+          width: 10
+          bearing_od: 16
+          bearing_id: 5
+          bearing_width: 5
 
   prusa:
     mk3:
